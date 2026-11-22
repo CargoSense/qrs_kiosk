@@ -6,6 +6,12 @@ installer would notice.
 
 ## Unreleased
 
+- `install.sh` installs a C compiler and the Python headers. The scanner
+  library is built from source during the install, which failed on a fresh
+  Pi OS Lite without them.
+- `install.sh` leaves the wifi alone when it is already connected to the
+  network in the provisioning file.
+
 ## 0.1.2 (2026-11-17)
 
 - The settings page pairs a Bluetooth scanner: put the scanner in pairing

@@ -15,9 +15,11 @@ wheel=${1:-}
 
 echo "== packages"
 apt-get update
+# evdev is published only as source, so the daemon's install compiles it.
 apt-get install -y --no-install-recommends \
   labwc seatd wlr-randr chromium squeekboard \
-  network-manager fonts-dejavu-core curl ca-certificates
+  network-manager fonts-dejavu-core curl ca-certificates \
+  gcc libc6-dev python3-dev
 
 echo "== user $user"
 id "$user" >/dev/null 2>&1 || useradd -m -s /bin/bash "$user"
@@ -63,7 +65,8 @@ echo "== wifi from the provisioning file"
 import subprocess, tomllib
 cfg = tomllib.load(open("/boot/firmware/qrs-kiosk.toml", "rb"))
 w = cfg.get("wifi", {})
-if w.get("ssid"):
+active = subprocess.run(["nmcli", "-t", "-f", "ACTIVE,SSID", "device", "wifi"], capture_output=True, text=True).stdout
+if w.get("ssid") and f"yes:{w['ssid']}" not in active.splitlines():
     args = ["nmcli", "device", "wifi", "connect", w["ssid"]]
     if w.get("password"): args += ["password", w["password"]]
     if w.get("hidden"): args += ["hidden", "yes"]
